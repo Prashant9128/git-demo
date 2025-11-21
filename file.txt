@@ -1,2 +1,6 @@
 Line 1 from main
+<<<<<<< HEAD
 Main branch update
+=======
+Feature worj line
+>>>>>>> 744a42e (Add feature line)
