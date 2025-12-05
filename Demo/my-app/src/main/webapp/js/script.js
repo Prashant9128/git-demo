@@ -1,111 +1,280 @@
-// Greeting function
-function greetUser() {
-    const name = prompt('Enter your name:', 'Guest');
-    if (name) {
-        alert(`Welcome, ${name}! 👋 This is a Java 21 web application built with Maven.`);
-        console.log(`User greeted: ${name}`);
-    }
-}
+// Student Management System JavaScript
 
-// Form submission handler
-function handleSubmit(event) {
-    event.preventDefault();
-    
-    const form = event.target;
-    const formData = new FormData(form);
-    
-    // Get form values
-    const name = form.querySelector('input[type="text"]').value;
-    const email = form.querySelector('input[type="email"]').value;
-    const message = form.querySelector('textarea').value;
-    
-    // Validate
-    if (!name || !email || !message) {
-        alert('Please fill in all fields!');
-        return;
-    }
-    
-    // Show success message
-    alert(`Thank you, ${name}! Your message has been received.\nWe'll contact you at ${email} soon.`);
-    
-    // Log to console
-    console.log('Form submitted:', {
-        name,
-        email,
-        message,
-        timestamp: new Date().toLocaleString()
-    });
-    
-    // Reset form
-    form.reset();
-    
-    // Scroll to top
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-// Navigation smooth scrolling enhancement
-document.addEventListener('DOMContentLoaded', function() {
-    const navLinks = document.querySelectorAll('.nav-links a');
-    
-    navLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            const href = this.getAttribute('href');
-            if (href.startsWith('#')) {
-                e.preventDefault();
-                const target = document.querySelector(href);
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }
-        });
-    });
-    
-    // Log application info
-    console.log('Java 21 Web Application loaded successfully!');
-    console.log('Build Tool: Maven 3.9.11');
-    console.log('Java Version: 21.0.7 LTS');
-    console.log('Page Load Time: ' + new Date().toLocaleTimeString());
-});
-
-// Add scroll spy effect to navbar
-window.addEventListener('scroll', function() {
-    const sections = document.querySelectorAll('section');
-    const navLinks = document.querySelectorAll('.nav-links a');
-    
-    let current = '';
-    
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.clientHeight;
-        if (pageYOffset >= sectionTop - 200) {
-            current = section.getAttribute('id');
-        }
-    });
-    
-    navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === `#${current}`) {
-            link.classList.add('active');
-        }
-    });
-});
-
-// Add more interactive features
-function showJavaInfo() {
-    const info = {
-        javaVersion: '21.0.7 LTS',
-        vendor: 'Eclipse Adoptium',
-        buildTool: 'Maven 3.9.11',
-        packaging: 'WAR (Web Application Archive)',
-        runtime: new Date().toLocaleString()
-    };
-    
-    console.table(info);
-    return info;
-}
+const API_BASE = '/api/students';
 
 // Initialize on page load
-window.addEventListener('load', function() {
-    showJavaInfo();
-    console.log('%c✅ Java 21 Web Application Ready', 'color: #28a745; font-size: 16px; font-weight: bold;');
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Student Management System loaded');
+    loadDashboard();
+    loadAllStudents();
+    setupEventListeners();
 });
+
+// Setup event listeners
+function setupEventListeners() {
+    // Add Student Form
+    document.getElementById('addStudentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        addNewStudent();
+    });
+
+    // Edit Student Form
+    document.getElementById('editStudentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        updateExistingStudent();
+    });
+
+    // Search by name
+    document.getElementById('searchName').addEventListener('keyup', function() {
+        if (this.value.trim()) {
+            searchStudents();
+        }
+    });
+
+    // Filter by course
+    document.getElementById('filterCourse').addEventListener('change', function() {
+        if (this.value) {
+            filterByCourse(this.value);
+        }
+    });
+}
+
+// Load Dashboard Statistics
+function loadDashboard() {
+    fetch(`${API_BASE}?action=stats`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('totalStudents').textContent = data.totalStudents;
+            document.getElementById('averageGpa').textContent = data.averageGpa.toFixed(2);
+            document.getElementById('totalCourses').textContent = data.courses.length;
+        })
+        .catch(error => console.error('Error loading dashboard:', error));
+}
+
+// Load all students
+function loadAllStudents() {
+    fetch(`${API_BASE}?action=all`)
+        .then(response => response.json())
+        .then(students => displayStudents(students))
+        .catch(error => console.error('Error loading students:', error));
+}
+
+// Display students
+function displayStudents(students) {
+    const container = document.getElementById('studentsContainer');
+    container.innerHTML = '';
+
+    if (!Array.isArray(students) || students.length === 0) {
+        container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">No students found</p>';
+        return;
+    }
+
+    students.forEach(student => {
+        const gpaClass = student.gpa >= 3.5 ? 'gpa-high' : student.gpa >= 3.0 ? 'gpa-medium' : 'gpa-low';
+        const card = document.createElement('div');
+        card.className = 'student-card';
+        card.innerHTML = `
+            <h3>${student.name}</h3>
+            <div class="student-info">
+                <label>ID:</label>
+                <span>${student.id}</span>
+            </div>
+            <div class="student-info">
+                <label>Email:</label>
+                <span>${student.email}</span>
+            </div>
+            <div class="student-info">
+                <label>Phone:</label>
+                <span>${student.phone}</span>
+            </div>
+            <div class="student-info">
+                <label>Course:</label>
+                <span>${student.course}</span>
+            </div>
+            <div class="student-info">
+                <label>GPA:</label>
+                <span><span class="gpa-badge ${gpaClass}">${student.gpa.toFixed(2)}</span></span>
+            </div>
+            <div class="student-info">
+                <label>Enrolled:</label>
+                <span>${student.enrollmentDate}</span>
+            </div>
+            <div class="student-actions">
+                <button class="btn btn-success" onclick="openEditModal(${student.id})">Edit</button>
+                <button class="btn btn-danger" onclick="deleteStudent(${student.id})">Delete</button>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+
+    loadDashboard();
+}
+
+// Add new student
+function addNewStudent() {
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+    const course = document.getElementById('course').value;
+    const gpa = parseFloat(document.getElementById('gpa').value);
+
+    if (!name || !email || !phone || !course || !gpa) {
+        alert('Please fill all fields');
+        return;
+    }
+
+    const params = new URLSearchParams({
+        action: 'add',
+        name: name,
+        email: email,
+        phone: phone,
+        course: course,
+        gpa: gpa
+    });
+
+    fetch(`${API_BASE}`, {
+        method: 'POST',
+        body: params
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+        } else {
+            alert('Student added successfully!');
+            document.getElementById('addStudentForm').reset();
+            loadAllStudents();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding student');
+    });
+}
+
+// Search students by name
+function searchStudents() {
+    const name = document.getElementById('searchName').value;
+    if (!name) {
+        loadAllStudents();
+        return;
+    }
+
+    fetch(`${API_BASE}?action=search&name=${encodeURIComponent(name)}`)
+        .then(response => response.json())
+        .then(students => displayStudents(students))
+        .catch(error => console.error('Error searching:', error));
+}
+
+// Filter by course
+function filterByCourse(course) {
+    if (!course) {
+        loadAllStudents();
+        return;
+    }
+
+    fetch(`${API_BASE}?action=course&course=${encodeURIComponent(course)}`)
+        .then(response => response.json())
+        .then(students => displayStudents(students))
+        .catch(error => console.error('Error filtering:', error));
+}
+
+// Open edit modal
+function openEditModal(id) {
+    fetch(`${API_BASE}?action=id&id=${id}`)
+        .then(response => response.json())
+        .then(student => {
+            document.getElementById('editId').value = student.id;
+            document.getElementById('editName').value = student.name;
+            document.getElementById('editEmail').value = student.email;
+            document.getElementById('editPhone').value = student.phone;
+            document.getElementById('editCourse').value = student.course;
+            document.getElementById('editGpa').value = student.gpa;
+            document.getElementById('editModal').classList.add('show');
+        })
+        .catch(error => console.error('Error fetching student:', error));
+}
+
+// Close edit modal
+function closeModal() {
+    document.getElementById('editModal').classList.remove('show');
+}
+
+// Update existing student
+function updateExistingStudent() {
+    const id = document.getElementById('editId').value;
+    const name = document.getElementById('editName').value;
+    const email = document.getElementById('editEmail').value;
+    const phone = document.getElementById('editPhone').value;
+    const course = document.getElementById('editCourse').value;
+    const gpa = parseFloat(document.getElementById('editGpa').value);
+
+    const params = new URLSearchParams({
+        action: 'update',
+        id: id,
+        name: name,
+        email: email,
+        phone: phone,
+        course: course,
+        gpa: gpa
+    });
+
+    fetch(`${API_BASE}`, {
+        method: 'POST',
+        body: params
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+        } else {
+            alert('Student updated successfully!');
+            closeModal();
+            loadAllStudents();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating student');
+    });
+}
+
+// Delete student
+function deleteStudent(id) {
+    if (confirm('Are you sure you want to delete this student?')) {
+        const params = new URLSearchParams({
+            action: 'delete',
+            id: id
+        });
+
+        fetch(`${API_BASE}`, {
+            method: 'POST',
+            body: params
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error: ' + data.error);
+            } else {
+                alert('Student deleted successfully!');
+                loadAllStudents();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting student');
+        });
+    }
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('editModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+
+console.log('📚 Student Management System Ready');
+console.log('Java Version: 21.0.7 LTS');
+console.log('Build Tool: Maven 3.9.11');
