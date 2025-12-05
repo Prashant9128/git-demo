@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java 21 Web Application</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">My App</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="container">
+                <h1>Welcome to Java 21 Web Application</h1>
+                <p class="subtitle">Built with Maven, Java 21 LTS, and modern web technologies</p>
+                <button class="btn btn-primary" onclick="greetUser()">Get Started</button>
+            </div>
+        </section>
+
+        <section id="about" class="about">
+            <div class="container">
+                <h2>About This Application</h2>
+                <div class="content-grid">
+                    <div class="card">
+                        <h3>🚀 Modern</h3>
+                        <p>Built with Java 21 LTS, the latest long-term support version of Java.</p>
+                    </div>
+                    <div class="card">
+                        <h3>📦 Maven Powered</h3>
+                        <p>Uses Maven 3.9.11 for build automation and dependency management.</p>
+                    </div>
+                    <div class="card">
+                        <h3>🌐 Web Ready</h3>
+                        <p>Packaged as a WAR file for easy deployment to any Java application server.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <div class="container">
+                <h2>Features</h2>
+                <ul class="features-list">
+                    <li>✅ Java 21 LTS Runtime</li>
+                    <li>✅ Maven Build Automation</li>
+                    <li>✅ Responsive Web Design</li>
+                    <li>✅ Modern CSS Styling</li>
+                    <li>✅ Interactive JavaScript</li>
+                    <li>✅ WAR Deployment Ready</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="contact" class="contact">
+            <div class="container">
+                <h2>Get in Touch</h2>
+                <form class="contact-form" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <input type="text" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" placeholder="Your Email" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea placeholder="Your Message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Java 21 Web Application. Built with ❤️ using Java 21 LTS.</p>
+            <p>Running on Eclipse Adoptium JDK 21.0.7</p>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
